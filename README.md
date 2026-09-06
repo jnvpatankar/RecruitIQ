@@ -38,5 +38,4 @@ npm run web
 ```
 *The web app will run locally on port 8081.*
 
----
-*Developed by Jyotiraditya Patil.*
+
