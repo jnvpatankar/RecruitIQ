@@ -10,19 +10,27 @@ from typing import Optional, List
 # NLP libraries
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+
 import nltk
 from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
 from nltk.util import ngrams
 
 # Semantic Deep Learning (Pre-trained on millions of datasets)
-try:
-    from sentence_transformers import SentenceTransformer
-    # all-MiniLM-L6-v2 is an extremely fast and powerful semantic model
-    semantic_model = SentenceTransformer('all-MiniLM-L6-v2')
-    HAS_SEMANTIC_MODEL = True
-except ImportError:
-    HAS_SEMANTIC_MODEL = False
+semantic_model = None
+HAS_SEMANTIC_MODEL = False
+def get_semantic_model():
+        global semantic_model, HAS_SEMANTIC_MODEL
+        if semantic_model is None:
+        try:
+            from sentence_transformers import SentenceTransformer
+            semantic_model = SentenceTransformer('all-MiniLM-L6-v2')
+            HAS_SEMANTIC_MODEL = True
+        except Exception:
+            HAS_SEMANTIC_MODEL = False
+            return None
+  return semantic_model
+
 
 # Document parsing
 from PyPDF2 import PdfReader
@@ -96,7 +104,8 @@ def get_ngram_coverage(jd_text: str, cv_text: str, n: int = 2) -> float:
     return ats_scale(raw)
 
 def get_deep_semantic_similarity(jd_raw: str, cv_raw: str) -> float:
-    if not HAS_SEMANTIC_MODEL:
+    model = get_semantic_model()
+   if model is None:
         if not jd_raw or not cv_raw: return 0.0
         try:
             vectors = TfidfVectorizer().fit_transform([jd_raw, cv_raw])
@@ -104,7 +113,7 @@ def get_deep_semantic_similarity(jd_raw: str, cv_raw: str) -> float:
             return ats_scale(sim)
         except ValueError: return 0.0
     
-    embeddings = semantic_model.encode([jd_raw, cv_raw])
+    embeddings = model.encode([jd_raw, cv_raw])
     sim = cosine_similarity([embeddings[0]], [embeddings[1]])[0][0]
     return max(0.0, ats_scale(float(sim)))
 
