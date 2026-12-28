@@ -105,7 +105,7 @@ def get_ngram_coverage(jd_text: str, cv_text: str, n: int = 2) -> float:
 
 def get_deep_semantic_similarity(jd_raw: str, cv_raw: str) -> float:
     model = get_semantic_model()
-   if model is None:
+    if model is None:
         if not jd_raw or not cv_raw: return 0.0
         try:
             vectors = TfidfVectorizer().fit_transform([jd_raw, cv_raw])
