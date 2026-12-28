@@ -20,8 +20,8 @@ from nltk.util import ngrams
 semantic_model = None
 HAS_SEMANTIC_MODEL = False
 def get_semantic_model():
-        global semantic_model, HAS_SEMANTIC_MODEL
-        if semantic_model is None:
+    global semantic_model, HAS_SEMANTIC_MODEL
+    if semantic_model is None:
         try:
             from sentence_transformers import SentenceTransformer
             semantic_model = SentenceTransformer('all-MiniLM-L6-v2')
@@ -29,7 +29,7 @@ def get_semantic_model():
         except Exception:
             HAS_SEMANTIC_MODEL = False
             return None
-  return semantic_model
+    return semantic_model
 
 
 # Document parsing
